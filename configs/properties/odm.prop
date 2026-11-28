@@ -44,7 +44,7 @@ persist.vendor.camera.sdk.third.jpegr.enable=0
 
 # Fingerprint
 persist.vendor.fingerprint.type=udfps
-persist.vendor.fingerprint.sensor_location=720|2480|134
+persist.vendor.fingerprint.sensor_location=720|2502|92
 
 # Marketname
 ro.product.marketname=Xiaomi 15 Pro

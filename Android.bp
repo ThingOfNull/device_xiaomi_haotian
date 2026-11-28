@@ -5,4 +5,28 @@
 //
 
 soong_namespace {
+    imports: [
+        "device/xiaomi/sm8750-common",
+        "vendor/xiaomi/sm8750-common",
+    ],
+}
+
+cc_library_shared {
+    name: "libhaotian_camera_provider_cgroup",
+    srcs: ["cameraopt/ProviderCgroupWrapper.cpp"],
+    compile_multilib: "64",
+    device_specific: true,
+    stl: "none",
+}
+
+cc_library_shared {
+    name: "libmiface_noop",
+    srcs: ["miface/NoopMiSight.cpp"],
+    compile_multilib: "64",
+    cflags: [
+        "-Wall",
+        "-Werror",
+        "-Wextra",
+    ],
+    device_specific: true,
 }
