@@ -46,7 +46,7 @@ BOARD_VENDOR_KERNEL_MODULES_BLOCKLIST_FILE := $(KERNEL_PATH)/vendor_dlkm/modules
 BOARD_DO_NOT_STRIP_VENDOR_MODULES := true
 
 PRODUCT_COPY_FILES += \
-    $(call find-copy-subdir-files,*,$(KERNEL_PATH)/system_dlkm/6.6.77-android15-8-gca30f3b4bef6-abogki440974771-4k/,$(TARGET_COPY_OUT_SYSTEM_DLKM)/lib/modules/6.6.77-android15-8-gca30f3b4bef6-abogki440974771-4k)
+    $(call find-copy-subdir-files,*,$(KERNEL_PATH)/system_dlkm/6.6.144-android15-8-4k/,$(TARGET_COPY_OUT_SYSTEM_DLKM)/lib/modules/6.6.144-android15-8-4k)
 
 # Properties
 TARGET_ODM_PROP += $(DEVICE_PATH)/configs/properties/odm.prop
