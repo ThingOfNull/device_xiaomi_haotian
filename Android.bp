@@ -36,3 +36,15 @@ prebuilt_etc_xml {
     src: "configs/permissions/privapp-permissions-miuicamera.xml",
     sub_dir: "permissions",
 }
+
+prebuilt_etc_xml {
+    name: "default-permissions-miuicamera.xml",
+    src: "configs/permissions/default-permissions-miuicamera.xml",
+    sub_dir: "default-permissions",
+}
+
+prebuilt_etc_xml {
+    name: "miuicamera-hiddenapi-package-whitelist.xml",
+    src: "configs/permissions/miuicamera-hiddenapi-package-whitelist.xml",
+    sub_dir: "sysconfig",
+}

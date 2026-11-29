@@ -29,6 +29,9 @@ PRODUCT_PACKAGES += \
 
 # Camera
 PRODUCT_PACKAGES += \
+    default-permissions-miuicamera.xml \
+    libhaotian_camera_provider_cgroup \
+    miuicamera-hiddenapi-package-whitelist.xml \
     privapp-permissions-miuicamera.xml
 
 # Soong namespaces
