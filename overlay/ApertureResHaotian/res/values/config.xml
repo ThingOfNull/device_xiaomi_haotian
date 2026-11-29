@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Rear camera 0 is a logical multi-camera (physicalIds: 3=ultrawide, 2=wide, 4=5x tele,
+         zoomRatioRange: [0.6, 10.0]). Expose quick lens-switch ratios in Aperture. -->
+    <string-array name="config_logicalZoomRatios">
+        <item>0</item> <item>0.6</item> <item>0.6</item>
+        <item>0</item> <item>2.0</item> <item>2.0</item>
+        <item>0</item> <item>5.0</item> <item>5.0</item>
+    </string-array>
+</resources>

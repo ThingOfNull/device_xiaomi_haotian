@@ -29,6 +29,7 @@ PRODUCT_PACKAGES += \
 
 # Camera
 PRODUCT_PACKAGES += \
+    ApertureResHaotian \
     libhaotian_camera_provider_cgroup
 
 ifeq ($(TARGET_USES_MIUI_CAMERA),true)
