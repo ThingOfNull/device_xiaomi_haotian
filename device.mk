@@ -29,6 +29,7 @@ PRODUCT_PACKAGES += \
 
 # Camera
 PRODUCT_PACKAGES += \
+    XiaomiCtaBroker \
     default-permissions-miuicamera.xml \
     libhaotian_camera_provider_cgroup \
     miuicamera-hiddenapi-package-whitelist.xml \

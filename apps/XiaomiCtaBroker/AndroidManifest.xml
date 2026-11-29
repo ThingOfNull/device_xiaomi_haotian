@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.miui.securitycenter">
+
+    <permission
+        android:name="com.miui.securitycenter.permission.SYSTEM_PERMISSION_DECLARE"
+        android:protectionLevel="signature|privileged" />
+    <permission
+        android:name="com.miui.securitycenter.permission.PERM_USE_INFO"
+        android:protectionLevel="normal" />
+
+    <application
+        android:allowBackup="false"
+        android:directBootAware="true"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme">
+
+        <activity
+            android:name=".SystemPermissionDeclarationActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true">
+            <intent-filter>
+                <action android:name="miui.intent.action.SYSTEM_PERMISSION_DECLARE" />
+                <action android:name="miui.intent.action.SYSTEM_PERMISSION_DECLARE_NEW" />
+                <action android:name="miui.intent.action.SYSTEM_PERMISSION_DECLARE_NO_OPTIONAL" />
+                <action android:name="miui.intent.action.CTA_DECLARE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
