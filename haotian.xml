@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+  <remote name="thingofnull" fetch="https://github.com/ThingOfNull" />
+  <remote name="lineage-gh" fetch="https://github.com/LineageOS" />
+
+  <!-- Xiaomi 15 Pro (haotian) device & common trees -->
+  <project name="device_xiaomi_haotian"
+           path="device/xiaomi/haotian"
+           remote="thingofnull"
+           revision="haotian-Lineage23.2-stable" />
+
+  <project name="device_xiaomi_sm8750-common"
+           path="device/xiaomi/sm8750-common"
+           remote="thingofnull"
+           revision="haotian-Lineage23.2-stable" />
+
+  <!-- Self-compiled 6.6.144 GKI kernel, open-source vendor modules, and DTBs/DTBO -->
+  <project name="android_device_xiaomi_haotian-kernel"
+           path="device/xiaomi/haotian-kernel"
+           remote="thingofnull"
+           revision="haotian-Lineage23.2-stable" />
+
+  <!-- Proprietary vendor blobs (requires git-lfs for vendor/xiaomi/haotian) -->
+  <project name="proprietary_vendor_xiaomi_haotian"
+           path="vendor/xiaomi/haotian"
+           remote="thingofnull"
+           revision="haotian-Lineage23.2-stable" />
+
+  <project name="proprietary_vendor_xiaomi_sm8750-common"
+           path="vendor/xiaomi/sm8750-common"
+           remote="thingofnull"
+           revision="haotian-Lineage23.2-stable" />
+
+  <!-- Aperture with front-camera ExtensionMode.NONE fallback -->
+  <remove-project name="LineageOS/android_packages_apps_Aperture" />
+  <project name="android_packages_apps_Aperture"
+           path="packages/apps/Aperture"
+           remote="thingofnull"
+           revision="haotian-Lineage23.2-stable" />
+
+  <!-- Official upstream LineageOS hardware/xiaomi -->
+  <project name="android_hardware_xiaomi"
+           path="hardware/xiaomi"
+           remote="lineage-gh"
+           revision="lineage-23.2" />
+
+  <!--
+    Kernel source repositories (cloned standalone outside the AOSP tree to avoid
+    Soong Android.bp/Android.mk conflicts when building with haotian-kernel):
+      - https://github.com/ThingOfNull/android_kernel_xiaomi_sm8750             (branch: haotian-Lineage23.2-stable)
+      - https://github.com/ThingOfNull/android_kernel_xiaomi_sm8750-devicetrees (branch: haotian-Lineage23.2-stable)
+      - https://github.com/ThingOfNull/android_kernel_xiaomi_sm8750-modules     (branch: haotian-Lineage23.2-stable)
+  -->
+</manifest>
