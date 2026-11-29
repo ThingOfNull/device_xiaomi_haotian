@@ -29,11 +29,15 @@ PRODUCT_PACKAGES += \
 
 # Camera
 PRODUCT_PACKAGES += \
+    libhaotian_camera_provider_cgroup
+
+ifeq ($(TARGET_USES_MIUI_CAMERA),true)
+PRODUCT_PACKAGES += \
     XiaomiCtaBroker \
     default-permissions-miuicamera.xml \
-    libhaotian_camera_provider_cgroup \
     miuicamera-hiddenapi-package-whitelist.xml \
     privapp-permissions-miuicamera.xml
+endif
 
 # Soong namespaces
 PRODUCT_SOONG_NAMESPACES += \

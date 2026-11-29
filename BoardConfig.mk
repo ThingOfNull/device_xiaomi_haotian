@@ -51,6 +51,9 @@ PRODUCT_COPY_FILES += \
 # Properties
 TARGET_ODM_PROP += $(DEVICE_PATH)/configs/properties/odm.prop
 TARGET_SYSTEM_PROP += $(DEVICE_PATH)/configs/properties/system.prop
+ifeq ($(TARGET_USES_MIUI_CAMERA),true)
+TARGET_SYSTEM_PROP += $(DEVICE_PATH)/configs/properties/miuicamera.prop
+endif
 
 # Inherit from the proprietary version
 include vendor/xiaomi/haotian/BoardConfigVendor.mk
