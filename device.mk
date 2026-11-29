@@ -27,6 +27,10 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     android.hardware.vibrator-service.xiaomi-sm8750
 
+# Camera
+PRODUCT_PACKAGES += \
+    privapp-permissions-miuicamera.xml
+
 # Soong namespaces
 PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH)
