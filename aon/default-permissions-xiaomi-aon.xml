@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<exceptions>
+    <exception package="org.lineageos.xiaomi.aon">
+        <permission name="android.permission.CAMERA" fixed="false" />
+    </exception>
+</exceptions>

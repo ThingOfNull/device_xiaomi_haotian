@@ -14,7 +14,13 @@ $(call inherit-product, vendor/xiaomi/haotian/haotian-vendor.mk)
 # Display
 PRODUCT_PACKAGES += \
     FrameworkResOverlayHaotian \
+    SettingsProviderOverlayHaotian \
     SystemUIOverlayHaotian
+
+# AON Screen Attention & Gaze Wake
+PRODUCT_PACKAGES += \
+    XiaomiAonAttention \
+    default-permissions-xiaomi-aon.xml
 
 PRODUCT_COPY_FILES += \
     device/xiaomi/haotian/configs/displayconfig/display_id_4630946654109872275.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/displayconfig/display_id_4630946654109872275.xml

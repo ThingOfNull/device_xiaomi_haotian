@@ -1,0 +1,2 @@
+allow system_app hal_camera_aon_service:service_manager find;
+binder_call(system_app, hal_camera_default)

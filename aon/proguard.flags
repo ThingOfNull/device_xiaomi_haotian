@@ -1,0 +1,5 @@
+-keep class org.lineageos.xiaomi.aon.** { *; }
+-keep interface org.lineageos.xiaomi.aon.** { *; }
+-keepclassmembers class * implements org.lineageos.xiaomi.aon.XiaomiAonBridge$EventCallback {
+    public void onAonEvent(int, int[]);
+}

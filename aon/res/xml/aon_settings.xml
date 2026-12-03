@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <SwitchPreferenceCompat
+        android:key="adaptive_sleep"
+        android:summary="@string/screen_attention_summary"
+        android:title="@string/screen_attention_title"
+        app:iconSpaceReserved="false" />
+
+    <SwitchPreferenceCompat
+        android:key="xiaomi_gaze_wake_enabled"
+        android:summary="@string/gaze_wake_summary"
+        android:title="@string/gaze_wake_title"
+        app:iconSpaceReserved="false" />
+
+    <com.android.settingslib.widget.FooterPreference
+        android:key="aon_privacy_footer"
+        android:selectable="false"
+        android:title="@string/aon_privacy_footer" />
+
+</PreferenceScreen>

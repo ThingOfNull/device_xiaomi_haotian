@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="aon_app_label">注视感知</string>
+    <string name="aon_settings_title">注视感知</string>
+    <string name="aon_settings_summary">注视不息屏、注视亮屏</string>
+
+    <string name="screen_attention_title">注视不息屏</string>
+    <string name="screen_attention_summary">当您注视屏幕时保持屏幕常亮，避免自动息屏</string>
+    <string name="screen_attention_summary_camera_blocked">相机访问已禁用，当前不可用</string>
+    <string name="screen_attention_summary_power_save">省电模式下暂不可用</string>
+
+    <string name="gaze_wake_title">注视亮屏</string>
+    <string name="gaze_wake_summary">拿起手机并注视屏幕时自动点亮屏幕（支持口袋防误触）</string>
+
+    <string name="aon_privacy_footer">所有注视检测均在本地实时完成，不会保存或上传任何图像。当相机被其他应用占用、禁用相机权限或手机处于口袋遮挡状态时将自动暂停检测。</string>
+</resources>

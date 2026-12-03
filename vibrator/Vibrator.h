@@ -81,7 +81,7 @@ private:
   void eraseCachedEffectsLocked();
   int playWaveformLocked(uint16_t waveformIndex, int32_t timeoutMs,
                          uint8_t gainPct);
-  int playSineLocked(int32_t timeoutMs, uint8_t level);
+  int playSineLocked(int32_t timeoutMs, uint8_t level, uint8_t gainPct);
   int playHapticLocked(uint16_t waveformIndex, int32_t timeoutMs,
                        uint8_t gainPct);
   int eraseEffectLocked();
@@ -111,6 +111,7 @@ private:
   bool mHasGain = false;
   bool mHasVibeState = false;
   bool mPreloadedEffects = false;
+  float mAmplitude = 1.0f;
   std::map<CachedEffectKey, int16_t> mEffectCache;
   std::atomic<uint64_t> mGeneration{0};
 };

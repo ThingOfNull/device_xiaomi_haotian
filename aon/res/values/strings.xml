@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="aon_app_label">Gaze &amp; Attention</string>
+    <string name="aon_settings_title">Gaze &amp; Attention</string>
+    <string name="aon_settings_summary">Screen attention and wake on gaze</string>
+
+    <string name="screen_attention_title">Screen attention</string>
+    <string name="screen_attention_summary">Keep the screen on while you are looking at it</string>
+    <string name="screen_attention_summary_camera_blocked">Unavailable while camera access is blocked</string>
+    <string name="screen_attention_summary_power_save">Unavailable in Battery Saver mode</string>
+
+    <string name="gaze_wake_title">Wake on gaze</string>
+    <string name="gaze_wake_summary">Wake the screen when you lift and look at the device (pocket-safe)</string>
+
+    <string name="aon_privacy_footer">All face and gaze checks run locally on-device with no images saved or uploaded. Detection pauses automatically when the camera is blocked or in use, or when the device is in a pocket.</string>
+</resources>

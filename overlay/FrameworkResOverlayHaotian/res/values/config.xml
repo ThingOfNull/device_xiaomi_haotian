@@ -319,4 +319,8 @@
 
     <!-- Haotian CS40L26 tuning prefers a slightly lighter default touch haptic. -->
     <integer name="config_defaultHapticFeedbackIntensity">2</integer>
+
+    <!-- Screen Attention (Adaptive Sleep) backed by XiaomiAonAttention. -->
+    <bool name="config_adaptive_sleep_available">true</bool>
+    <string name="config_defaultAttentionService" translatable="false">org.lineageos.xiaomi.aon</string>
 </resources>

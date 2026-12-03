@@ -19,6 +19,7 @@
 #include <array>
 #include <cerrno>
 #include <chrono>
+#include <cmath>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
@@ -36,8 +37,12 @@ constexpr char kInputDir[] = "/dev/input";
 constexpr char kInputPrefix[] = "event";
 constexpr char kSysfsInputDir[] = "/sys/class/input";
 constexpr char kVibeStateSuffix[] = "/device/default/vibe_state";
+constexpr char kPersistF0Path[] = "/mnt/vendor/persist/haptics/vib_cal_f0";
+constexpr char kPersistRedcPath[] = "/mnt/vendor/persist/haptics/vib_cal_z";
 constexpr int16_t kInvalidEffect = -1;
-constexpr uint16_t kBuzzPeriodMs = 5;
+constexpr uint16_t kBuzzPeriodMs = 8;
+constexpr uint8_t kBuzzLevelMax = 255;
+constexpr int32_t kShortOnHapticThresholdMs = 40;
 constexpr uint16_t kRamWaveformBank = 0;
 constexpr uint16_t kWaveformLong = 0;
 constexpr uint16_t kWaveformClick = 2;
@@ -61,11 +66,11 @@ constexpr int32_t kVibeStatePollStepMs = 2;
 constexpr int kVibeStateStopped = 0;
 constexpr int kVibeStateHaptic = 1;
 
-constexpr uint8_t kLightGainPct = 40;
-constexpr uint8_t kMediumGainPct = 60;
-constexpr uint8_t kStrongGainPct = 82;
-constexpr uint8_t kGestureTickGainPct = 80;
-constexpr uint8_t kKeyboardTickGainPct = 75;
+constexpr uint8_t kLightGainPct = 55;
+constexpr uint8_t kMediumGainPct = 78;
+constexpr uint8_t kStrongGainPct = 100;
+constexpr uint8_t kGestureTickGainPct = 88;
+constexpr uint8_t kKeyboardTickGainPct = 85;
 
 bool shouldCacheWaveform(uint16_t waveformIndex, int32_t timeoutMs) {
   return waveformIndex != kWaveformLong && timeoutMs > 0 &&
@@ -85,6 +90,72 @@ bool isSupportedInputName(const char *name) {
   return strcmp(name, "cs40l26_input") == 0 ||
          strcmp(name, "cs40l26_vibra") == 0 ||
          strcmp(name, "cs40l26_dual_input") == 0;
+}
+
+bool writeSysfsString(const std::string &path, const std::string &value) {
+  int fd = TEMP_FAILURE_RETRY(open(path.c_str(), O_WRONLY | O_CLOEXEC));
+  if (fd < 0) {
+    return false;
+  }
+  ssize_t written = TEMP_FAILURE_RETRY(write(fd, value.data(), value.size()));
+  close(fd);
+  return written == static_cast<ssize_t>(value.size());
+}
+
+bool readTrimmedFile(const char *path, std::string *out) {
+  int fd = TEMP_FAILURE_RETRY(open(path, O_RDONLY | O_CLOEXEC));
+  if (fd < 0) {
+    return false;
+  }
+  char buf[64] = {};
+  ssize_t bytes = TEMP_FAILURE_RETRY(read(fd, buf, sizeof(buf) - 1));
+  close(fd);
+  if (bytes <= 0) {
+    return false;
+  }
+  std::string s(buf, static_cast<size_t>(bytes));
+  while (!s.empty() && (s.back() == '\n' || s.back() == '\r' || s.back() == ' ')) {
+    s.pop_back();
+  }
+  if (s.empty()) {
+    return false;
+  }
+  *out = std::move(s);
+  return true;
+}
+
+void applyFactoryCalibration(const std::string &eventSysfsDir) {
+  std::string f0;
+  if (readTrimmedFile(kPersistF0Path, &f0)) {
+    if (writeSysfsString(eventSysfsDir + "/device/calibration/f0_stored", f0)) {
+      writeSysfsString(eventSysfsDir + "/device/default/f0_comp_enable", "1");
+      ALOGI("Loaded factory f0_stored=%s and enabled f0 compensation", f0.c_str());
+    }
+  }
+  std::string redc;
+  if (readTrimmedFile(kPersistRedcPath, &redc)) {
+    if (writeSysfsString(eventSysfsDir + "/device/calibration/redc_stored", redc)) {
+      writeSysfsString(eventSysfsDir + "/device/default/redc_comp_enable", "1");
+      ALOGI("Loaded factory redc_stored=%s and enabled redc compensation", redc.c_str());
+    }
+  }
+}
+
+uint8_t amplitudeToGainPct(float amplitude) {
+  if (!(amplitude > 0.0f)) {
+    return 1;
+  }
+  if (amplitude >= 1.0f) {
+    return 100;
+  }
+  int pct = static_cast<int>(std::lround(amplitude * 100.0f));
+  if (pct < 1) {
+    return 1;
+  }
+  if (pct > 100) {
+    return 100;
+  }
+  return static_cast<uint8_t>(pct);
 }
 
 ndk::ScopedAStatus unsupported() {
@@ -184,12 +255,13 @@ bool Vibrator::openInputLocked() {
     mHasGain = testBit(FF_GAIN, ffBits);
     const char *eventName = strrchr(path.c_str(), '/');
     eventName = eventName == nullptr ? path.c_str() : eventName + 1;
-    mVibeStatePath =
-        std::string(kSysfsInputDir) + "/" + eventName + kVibeStateSuffix;
+    std::string eventSysfsDir = std::string(kSysfsInputDir) + "/" + eventName;
+    mVibeStatePath = eventSysfsDir + kVibeStateSuffix;
     mHasVibeState = access(mVibeStatePath.c_str(), R_OK) == 0;
-    ALOGI("Using %s at %s, custom=%d gain=%d sine=%d period=%ums",
+    applyFactoryCalibration(eventSysfsDir);
+    ALOGI("Using %s at %s, custom=%d gain=%d sine=%d period=%ums level=%u",
           mInputName.c_str(), mInputPath.c_str(), mHasCustom, mHasGain,
-          testBit(FF_SINE, ffBits), kBuzzPeriodMs);
+          testBit(FF_SINE, ffBits), kBuzzPeriodMs, kBuzzLevelMax);
     preloadCachedEffectsLocked();
     closedir(dir);
     return true;
@@ -424,7 +496,7 @@ int Vibrator::playWaveformLocked(uint16_t waveformIndex, int32_t timeoutMs,
   return 0;
 }
 
-int Vibrator::playSineLocked(int32_t timeoutMs, uint8_t level) {
+int Vibrator::playSineLocked(int32_t timeoutMs, uint8_t level, uint8_t gainPct) {
   if (timeoutMs <= 0 || timeoutMs > kMaxTimeoutMs) {
     return -EINVAL;
   }
@@ -434,6 +506,11 @@ int Vibrator::playSineLocked(int32_t timeoutMs, uint8_t level) {
   }
 
   int ret = eraseEffectLocked();
+  if (ret != 0) {
+    return ret;
+  }
+
+  ret = setGainLocked(gainPct);
   if (ret != 0) {
     return ret;
   }
@@ -481,7 +558,7 @@ int Vibrator::playHapticLocked(uint16_t waveformIndex, int32_t timeoutMs,
 
   ALOGW("Falling back to FF_SINE for waveform %u after error: %s",
         waveformIndex, strerror(-ret));
-  return playSineLocked(timeoutMs, gainPct);
+  return playSineLocked(timeoutMs, kBuzzLevelMax, gainPct);
 }
 
 int Vibrator::readVibeState() const {
@@ -640,7 +717,7 @@ uint8_t Vibrator::gainForEffect(Effect effect, EffectStrength strength) const {
     case EffectStrength::MEDIUM:
       return kGestureTickGainPct;
     case EffectStrength::STRONG:
-      return 92;
+      return 100;
     default:
       return 0;
     }
@@ -677,10 +754,10 @@ uint8_t Vibrator::gainForEffect(Effect effect, EffectStrength strength) const {
     break;
   }
 
-  if (gain < 25) {
-    gain = 25;
-  } else if (gain > 92) {
-    gain = 92;
+  if (gain < 30) {
+    gain = 30;
+  } else if (gain > 100) {
+    gain = 100;
   }
 
   return static_cast<uint8_t>(gain);
@@ -762,8 +839,8 @@ uint8_t Vibrator::gainForPrimitive(CompositePrimitive primitive,
     gain = 30;
   }
 
-  if (gain > 92) {
-    gain = 92;
+  if (gain > 100) {
+    gain = 100;
   }
 
   return static_cast<uint8_t>(gain);
@@ -771,6 +848,7 @@ uint8_t Vibrator::gainForPrimitive(CompositePrimitive primitive,
 
 ndk::ScopedAStatus Vibrator::getCapabilities(int32_t *_aidl_return) {
   *_aidl_return = IVibrator::CAP_ON_CALLBACK | IVibrator::CAP_PERFORM_CALLBACK |
+                  IVibrator::CAP_AMPLITUDE_CONTROL |
                   IVibrator::CAP_COMPOSE_EFFECTS;
   return ndk::ScopedAStatus::ok();
 }
@@ -778,6 +856,7 @@ ndk::ScopedAStatus Vibrator::getCapabilities(int32_t *_aidl_return) {
 ndk::ScopedAStatus Vibrator::off() {
   std::lock_guard lock(mLock);
   mGeneration++;
+  mAmplitude = 1.0f;
   int ret = eraseEffectLocked();
   return ret == 0 ? ndk::ScopedAStatus::ok() : serviceError(ret);
 }
@@ -789,7 +868,10 @@ Vibrator::on(int32_t timeoutMs,
   {
     std::lock_guard lock(mLock);
     generation = ++mGeneration;
-    int ret = playHapticLocked(kWaveformLong, timeoutMs, kStrongGainPct);
+    uint8_t gainPct = amplitudeToGainPct(mAmplitude);
+    int ret = (timeoutMs > kShortOnHapticThresholdMs)
+                  ? playSineLocked(timeoutMs, kBuzzLevelMax, gainPct)
+                  : playHapticLocked(kWaveformShort, timeoutMs, gainPct);
     if (ret != 0) {
       return serviceError(ret);
     }
@@ -842,8 +924,20 @@ Vibrator::getSupportedEffects(std::vector<Effect> *_aidl_return) {
   return ndk::ScopedAStatus::ok();
 }
 
-ndk::ScopedAStatus Vibrator::setAmplitude(float /*amplitude*/) {
-  return unsupported();
+ndk::ScopedAStatus Vibrator::setAmplitude(float amplitude) {
+  if (!(amplitude > 0.0f && amplitude <= 1.0f)) {
+    return ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_ARGUMENT);
+  }
+
+  std::lock_guard lock(mLock);
+  mAmplitude = amplitude;
+  if (mFd >= 0 || openInputLocked()) {
+    int ret = setGainLocked(amplitudeToGainPct(mAmplitude));
+    if (ret != 0) {
+      return serviceError(ret);
+    }
+  }
+  return ndk::ScopedAStatus::ok();
 }
 
 ndk::ScopedAStatus Vibrator::setExternalControl(bool /*enabled*/) {

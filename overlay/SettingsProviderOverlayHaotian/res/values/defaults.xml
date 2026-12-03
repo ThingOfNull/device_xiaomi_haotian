@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Enable vibrate when ringing by default for incoming calls. -->
+    <bool name="def_vibrate_when_ringing">true</bool>
+</resources>
