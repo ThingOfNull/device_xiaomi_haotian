@@ -323,4 +323,18 @@
     <!-- Screen Attention (Adaptive Sleep) backed by XiaomiAonAttention. -->
     <bool name="config_adaptive_sleep_available">true</bool>
     <string name="config_defaultAttentionService" translatable="false">org.lineageos.xiaomi.aon</string>
+
+    <!-- Expand screen-on UDFPS touch bounding box to 1.25x (~230x230 px at 2K, matching
+         stock fod.us.target 208x228 px and screen-off margin) without enlarging the 184x184 icon. -->
+    <string-array name="config_udfps_touch_detection_options">
+        <item>0,0,1.0,0,1</item>
+        <item>1,1,1.0,0,1</item>
+        <item>1,1,1.0,.4,1</item>
+        <item>1,1,1.0,.15,15</item>
+        <item>0,0,0.7,0,1</item>
+        <item>0,0,0.83333,0,1</item>
+        <item>0,0,1.1667,0,1</item>
+        <item>0,0,1.25,0,1</item>
+    </string-array>
+    <integer name="config_selected_udfps_touch_detection">7</integer>
 </resources>
