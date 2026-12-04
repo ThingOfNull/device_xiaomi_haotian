@@ -31,3 +31,11 @@ BUILD_FINGERPRINT := Xiaomi/haotian/haotian:16/BP2A.250605.031.A3/OS3.0.302.0.WO
 
 # GMS
 PRODUCT_GMS_CLIENTID_BASE := android-xiaomi
+
+# OpenAgentOS Integration (optional; active only when vendor/openagentos exists on userdebug)
+ifeq ($(TARGET_BUILD_VARIANT),userdebug)
+ifneq ($(wildcard vendor/openagentos/openagentos.mk),)
+PRODUCT_DEFAULT_DEV_CERTIFICATE :=
+$(call inherit-product, vendor/openagentos/openagentos.mk)
+endif
+endif
